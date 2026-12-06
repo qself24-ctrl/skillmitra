@@ -58,16 +58,13 @@ footer{text-align:center;color:#888;padding:20px;font-size:13px}
 <footer>Made with ❤️ by SkillMitra</footer>
 
 <script>
-  if(!document.getElementById('months').value || !document.getElementById('hours').value){
-alert('Please enter Months and Hours per Day first!');
-return;
-  }
 function setSkill(s){
   document.getElementById('skillInput').value = s;
   makeRoadmap();
 }
 function makeRoadmap(){
   var input = document.getElementById('skillInput');
+  if(!document.getElementById('months').value || !document.getElementById('hours').value){ alert('Please enter Months and Hours per Day first!'); return; }
   var skill = input.value.trim();
   if(!skill){
     alert('Pehle koi skill likho! Ex: Python');
