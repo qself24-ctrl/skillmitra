@@ -1,4 +1,4 @@
-8<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -58,6 +58,10 @@ footer{text-align:center;color:#888;padding:20px;font-size:13px}
 <footer>Made with ❤️ by SkillMitra</footer>
 
 <script>
+  if(!document.getElementById('months').value || !document.getElementById('hours').value){
+alert('Please enter Months and Hours per Day first!');
+return;
+  }
 function setSkill(s){
   document.getElementById('skillInput').value = s;
   makeRoadmap();
