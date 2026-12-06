@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillMitra - AI Roadmap Generator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#fff0f5;padding:15px}
+.box{max-width:600px;margin:auto;background:white;border-radius:20px;padding:20px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}
+h1{text-align:center;color:#d63384;font-size:24px}
+p.sub{text-align:center;color:#777;font-size:13px;margin:8px 0 18px}
+label{font-weight:600;font-size:14px;display:block;margin-top:12px}
+input,select{width:100%;padding:12px;margin-top:6px;border:1.5px solid #ffc0d9;border-radius:12px;outline:none;font-size:14px}
+button{width:100%;padding:14px;margin-top:18px;background:#d63384;color:white;border:none;border-radius:12px;font-size:16px;font-weight:700}
+.card{background:#fff5f8;border:1px solid #ffd6e7;border-radius:15px;padding:15px;margin-bottom:12px}
+.card h3{color:#d63384}
+.card p{font-size:14px;line-height:1.6;white-space:pre-line}
+.loading{text-align:center;color:#d63384;font-weight:600;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>✨ SkillMitra</h1>
+<p class="sub">AI Skill Development Roadmap Generator | Samsung Innovation Campus</p>
+<label>🔑 Gemini API Key</label>
+<input type="password" id="apiKey" placeholder="AIza... yahan daalo">
+<label>🎯 Kya Seekhna Hai?</label>
+<input type="text" id="goal" placeholder="Ex: AI, Python" value="AI">
+<label>📚 Level?</label>
+<select id="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+<label>⏰ Time?</label>
+<select id="time"><option>1 Month</option><option selected>3 Months</option><option>6 Months</option></select>
+<button onclick="generate()">🚀 Roadmap Banao</button>
+<div id="result"></div>
+</div>
+<script>
+async function generate(){
+let key=document.getElementById("apiKey").value.trim();
+let goal=document.getElementById("goal").value;
+let level=document.getElementById("level").value;
+let time=document.getElementById("time").value;
+let resultDiv=document.getElementById("result");
+if(!key){alert("Pehle API Key daalo!");return;}
+resultDiv.innerHTML="<div class='loading'>⏳ AI Roadmap bana raha hai...</div>";
+let prompt=`Tum ek best teacher ho. Mujhe ${goal} seekhna hai, level ${level} hai, time ${time} hai. Week-by-week roadmap banao. Har week me: 1. Kya Seekhna Hai, 2. Free Resource, 3. Chhota Project. Simple Hindi+English me likho.`;
+try{
+let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+let data=await res.json();
+let text=data.candidates[0].content.parts[0].text;
+let parts=text.split(/Week|Hafta/i);
+let html="<h2 style='text-align:center;color:#d63384;margin:15px 0'>📋 Tumhara Roadmap</h2>";
+if(parts.length>1){for(let i=1;i<parts.length;i++){html+=`<div class="card"><h3>📅 Week ${i}</h3><p>${parts[i]}</p></div>`;}}
+else{html+=`<div class="card"><p>${text}</p></div>`;}
+html+=`<button onclick="window.print()">🖨️ Print / Download</button>`;
+resultDiv.innerHTML=html;
+}catch(e){resultDiv.innerHTML="<p style='color:red;text-align:center'>❌ Error! API Key check karo</p>";}
+}
+</script>
+</body>
+</html>
