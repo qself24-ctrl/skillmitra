@@ -1,60 +1,132 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkillMitra - AI Roadmap Generator</title>
+<title>SkillMitra - Free Skill Roadmaps</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:#fff0f5;padding:15px}
-.box{max-width:600px;margin:auto;background:white;border-radius:20px;padding:20px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}
-h1{text-align:center;color:#d63384;font-size:24px}
-p.sub{text-align:center;color:#777;font-size:13px;margin:8px 0 18px}
-label{font-weight:600;font-size:14px;display:block;margin-top:12px}
-input,select{width:100%;padding:12px;margin-top:6px;border:1.5px solid #ffc0d9;border-radius:12px;outline:none;font-size:14px}
-button{width:100%;padding:14px;margin-top:18px;background:#d63384;color:white;border:none;border-radius:12px;font-size:16px;font-weight:700}
-.card{background:#fff5f8;border:1px solid #ffd6e7;border-radius:15px;padding:15px;margin-bottom:12px}
-.card h3{color:#d63384}
-.card p{font-size:14px;line-height:1.6;white-space:pre-line}
-.loading{text-align:center;color:#d63384;font-weight:600;margin-top:15px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f6f7fb;color:#222}
+header{background:#6C5CE7;color:#fff;padding:22px 16px;text-align:center}
+header h1{font-size:28px}
+header p{opacity:.9;margin-top:6px}
+.wrap{max-width:800px;margin:20px auto;padding:0 14px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:16px}
+input{width:100%;padding:14px;border:2px solid #ddd;border-radius:10px;font-size:16px;outline:none}
+input:focus{border-color:#6C5CE7}
+button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:10px;background:#6C5CE7;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#eee;padding:8px 14px;border-radius:20px;cursor:pointer;font-size:14px}
+.chip:hover{background:#ddd}
+.step{border-left:4px solid #6C5CE7;padding:10px 0 10px 14px;margin:12px 0}
+.step h3{font-size:17px}
+.step p{color:#555;font-size:14px;margin-top:4px;line-height:1.5}
+.badge{display:inline-block;background:#e9e6ff;color:#6C5CE7;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:6px}
+.hidden{display:none}
+footer{text-align:center;color:#888;padding:20px;font-size:13px}
 </style>
 </head>
 <body>
-<div class="box">
-<h1>✨ SkillMitra</h1>
-<p class="sub">AI Skill Development Roadmap Generator | Samsung Innovation Campus</p>
-<label>🔑 Gemini API Key</label>
-<input type="password" id="apiKey" placeholder="AIza... yahan daalo">
-<label>🎯 Kya Seekhna Hai?</label>
-<input type="text" id="goal" placeholder="Ex: AI, Python" value="AI">
-<label>📚 Level?</label>
-<select id="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
-<label>⏰ Time?</label>
-<select id="time"><option>1 Month</option><option selected>3 Months</option><option>6 Months</option></select>
-<button onclick="generate()">🚀 Roadmap Banao</button>
-<div id="result"></div>
+<header>
+<h1>🎯 SkillMitra</h1>
+<p>Apna Skill likho, Free Roadmap pao - Hindi + English</p>
+</header>
+
+<div class="wrap">
+<div class="card">
+<h2 style="margin-bottom:6px">Kya Seekhna Hai?</h2>
+<p style="color:#666;font-size:14px;margin-bottom:12px">Jaise: Python, Web Development, Video Editing</p>
+<input id="skillInput" type="text" placeholder="Ex: Python...">
+<div class="chips">
+<div class="chip" onclick="setSkill('Python')">Python</div>
+<div class="chip" onclick="setSkill('Web Development')">Web Development</div>
+<div class="chip" onclick="setSkill('Video Editing')">Video Editing</div>
+<div class="chip" onclick="setSkill('Digital Marketing')">Digital Marketing</div>
 </div>
+<button onclick="makeRoadmap()">Roadmap Banao 🚀</button>
+</div>
+
+<div id="result" class="card hidden"></div>
+
+<div class="card">
+<h3>Kaise Use Kare?</h3>
+<p style="color:#555;line-height:1.7;margin-top:8px">1. Skill likho<br>2. Roadmap Banao dabao<br>3. Step-by-step follow karo</p>
+</div>
+</div>
+<footer>Made with ❤️ by SkillMitra</footer>
+
 <script>
-async function generate(){
-let key=document.getElementById("apiKey").value.trim();
-let goal=document.getElementById("goal").value;
-let level=document.getElementById("level").value;
-let time=document.getElementById("time").value;
-let resultDiv=document.getElementById("result");
-if(!key){alert("Pehle API Key daalo!");return;}
-resultDiv.innerHTML="<div class='loading'>⏳ AI Roadmap bana raha hai...</div>";
-let prompt=`Tum ek best teacher ho. Mujhe ${goal} seekhna hai, level ${level} hai, time ${time} hai. Week-by-week roadmap banao. Har week me: 1. Kya Seekhna Hai, 2. Free Resource, 3. Chhota Project. Simple Hindi+English me likho.`;
-try{
-let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-let data=await res.json();
-let text=data.candidates[0].content.parts[0].text;
-let parts=text.split(/Week|Hafta/i);
-let html="<h2 style='text-align:center;color:#d63384;margin:15px 0'>📋 Tumhara Roadmap</h2>";
-if(parts.length>1){for(let i=1;i<parts.length;i++){html+=`<div class="card"><h3>📅 Week ${i}</h3><p>${parts[i]}</p></div>`;}}
-else{html+=`<div class="card"><p>${text}</p></div>`;}
-html+=`<button onclick="window.print()">🖨️ Print / Download</button>`;
-resultDiv.innerHTML=html;
-}catch(e){resultDiv.innerHTML="<p style='color:red;text-align:center'>❌ Error! API Key check karo</p>";}
+function setSkill(s){
+  document.getElementById('skillInput').value = s;
+  makeRoadmap();
+}
+function makeRoadmap(){
+  var input = document.getElementById('skillInput');
+  var skill = input.value.trim();
+  if(!skill){
+    alert('Pehle koi skill likho! Ex: Python');
+    return;
+  }
+  var low = skill.toLowerCase();
+  var title = skill;
+  var steps = [];
+
+  if(low.includes('python')){
+    title = 'Python';
+    steps = [
+      ['Week 1-2 - Basics','Python install karo, Variables, Data Types, if-else, loops seekho. Roz 1 hour practice.'],
+      ['Week 3-4 - Intermediate','Functions, Lists, Dictionaries, File Handling aur OOP (Class, Object) seekho.'],
+      ['Week 5-6 - Practice Projects','Calculator, To-Do App, Number Guessing Game banao. GitHub pe dalo.'],
+      ['Week 7-8 - Advanced','API, Pandas, Flask / Django basics seekho. 1 bada project banao.'],
+      ['Week 9-10 - Job Ready','Resume banao, 3 projects GitHub pe, Interview questions practice karo.']
+    ];
+  } else if(low.includes('web')){
+    title = 'Web Development';
+    steps = [
+      ['Week 1-2 - HTML + CSS','HTML tags, CSS, Flexbox, Responsive design seekho. 2 landing pages banao.'],
+      ['Week 3-4 - JavaScript','JS basics, DOM, Events, Fetch API seekho. To-Do + Weather App banao.'],
+      ['Week 5-6 - React','React, Components, Hooks seekho. Portfolio website banao.'],
+      ['Week 7-8 - Backend','Node.js + Express + MongoDB seekho. Full project banao.'],
+      ['Week 9-10 - Job Ready','3 projects, GitHub, Resume, Interview prep.']
+    ];
+  } else if(low.includes('video') || low.includes('edit')){
+    title = 'Video Editing';
+    steps = [
+      ['Week 1-2 - Basics','CapCut / Premiere Pro install karo. Cut, Trim, Transitions seekho.'],
+      ['Week 3-4 - Effects','Text Animation, Sound Effects, Color Grading seekho.'],
+      ['Week 5-6 - Practice','Roz 1 Reel edit karo. YouTube / Instagram pe dalo.'],
+      ['Week 7-8 - Pro Level','Motion Graphics, Thumbnail design seekho.'],
+      ['Week 9-10 - Earning','Fiverr / Instagram pe clients dhoondho. Portfolio banao.']
+    ];
+  } else if(low.includes('market')){
+    title = 'Digital Marketing';
+    steps = [
+      ['Week 1-2 - Basics','SEO, Social Media, Content Marketing samjho.'],
+      ['Week 3-4 - Ads','Meta Ads + Google Ads seekho. 500 Rs budget se practice karo.'],
+      ['Week 5-6 - Practice','1 Instagram page grow karo. Reels + Posts daily.'],
+      ['Week 7-8 - Tools','Canva, Analytics, Email Marketing seekho.'],
+      ['Week 9-10 - Earning','Freelancing / Agency ke liye clients dhoondho.']
+    ];
+  } else {
+    steps = [
+      ['Week 1-2 - Basics',''+skill+' ke basics samjho. YouTube se 5 beginner videos dekho aur notes banao.'],
+      ['Week 3-4 - Practice','Roz 1 hour practice karo. Chhote-chhote projects banao.'],
+      ['Week 5-6 - Intermediate','Advanced topics + Tools seekho. 2 projects banao.'],
+      ['Week 7-8 - Portfolio','Apne projects ko GitHub / Instagram pe dikhao.'],
+      ['Week 9-10 - Job / Earning','Resume banao, Internship / Freelancing ke liye apply karo.']
+    ];
+  }
+
+  var html = '<span class="badge">✨ YOUR ROADMAP</span><h2 style="font-size:22px;margin-bottom:10px">'+title+' Roadmap - 10 Weeks</h2>';
+  for(var i=0;i<steps.length;i++){
+    html += '<div class="step"><h3>Step '+(i+1)+': '+steps[i][0]+'</h3><p>'+steps[i][1]+'</p></div>';
+  }
+  html += '<button onclick="window.print()">📥 Roadmap Print / Save Karo</button>';
+  var box = document.getElementById('result');
+  box.innerHTML = html;
+  box.classList.remove('hidden');
+  box.scrollIntoView({behavior:'smooth'});
 }
 </script>
 </body>
